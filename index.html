@@ -1,0 +1,863 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free Time for iPhone</title>
+<meta name="description" content="Free Time puts your classes, homework, work shifts, and plans in one place, so you know when you're actually free to go out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0C2340;--navy2:#16335C;--navy3:#2B5C9E;--night:#06142A;--yel:#FFE14D;--sky:#8EC8FF;
+  --ink:#1D1D1F;--muted:#6E6E73;--line:#E2E8F2;--paper:#FFFFFF;--soft:#F5F5F7;
+  --freebg:#DDF5E8;--workbg:#FFF4CC;--slate:#3B4A63;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --score:"Bebas Neue",Impact,"Arial Narrow",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,"Segoe UI",sans-serif;
+  background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.47}
+a{color:inherit;text-decoration:none}
+img,video,svg,canvas{display:block;max-width:100%}
+.wrap{width:100%;max-width:1040px;margin:0 auto;padding:0 22px;position:relative;z-index:2}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;height:52px;background:rgba(6,20,42,.72);color:#fff;
+  backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.08)}
+.nav .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:17px;letter-spacing:-.01em}
+.brand svg{width:28px;height:28px}
+.nav ul{display:flex;gap:28px;list-style:none;font-size:13px;color:#C9D6EA}
+.nav ul a:hover{color:var(--yel)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;font-weight:700;white-space:nowrap;transition:transform .2s var(--ease),background .2s,box-shadow .2s}
+.pill:hover{transform:translateY(-2px)}
+.pill:active{transform:scale(.97)}
+.pill.sm{font-size:12.5px;padding:6px 14px;background:var(--yel);color:var(--navy)}
+.pill.lg{font-size:18px;padding:16px 30px}
+.pill.yel{background:var(--yel);color:var(--navy);box-shadow:0 0 0 0 rgba(255,225,77,.5),0 14px 30px rgba(255,225,77,.25)}
+.pill.yel:hover{box-shadow:0 0 0 8px rgba(255,225,77,.18),0 18px 40px rgba(255,225,77,.35)}
+
+/* ---------- type ---------- */
+.eyebrow{font-family:var(--score);font-size:clamp(20px,2.4vw,26px);letter-spacing:.06em;color:var(--navy3);margin-bottom:10px;line-height:1}
+.dark .eyebrow{color:var(--yel)}
+.h-hero{font-size:clamp(48px,8.8vw,104px);line-height:1;font-weight:900;font-style:italic;letter-spacing:-.045em}
+.h1{font-size:clamp(38px,6.2vw,72px);line-height:1.04;font-weight:900;font-style:italic;letter-spacing:-.04em}
+.h2{font-size:clamp(30px,4.4vw,48px);line-height:1.08;font-weight:900;font-style:italic;letter-spacing:-.03em}
+.lede{font-size:clamp(19px,2.3vw,24px);line-height:1.38;color:var(--muted);font-weight:500;letter-spacing:-.01em}
+.dark .lede{color:#A1B4CF}
+.center{text-align:center}
+.center .lede{margin-left:auto;margin-right:auto}
+
+section{padding:clamp(80px,12vw,140px) 0;position:relative;overflow:hidden}
+.dark{background:var(--navy);color:#fff}
+.night{background:var(--night);color:#fff}
+.soft{background:var(--soft)}
+
+/* stadium lights: two sweeping beams */
+.lights{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.lights::before,.lights::after{content:"";position:absolute;top:-30%;width:70%;height:160%;
+  background:conic-gradient(from 180deg at 50% 0%,transparent 0deg,rgba(142,200,255,.0) 160deg,rgba(200,225,255,.16) 176deg,rgba(255,255,255,.22) 180deg,rgba(200,225,255,.16) 184deg,rgba(142,200,255,0) 200deg,transparent 360deg);
+  transform-origin:50% 0;animation:sweep 9s ease-in-out infinite alternate}
+.lights::before{left:-20%;transform:rotate(-24deg)}
+.lights::after{right:-20%;transform:rotate(24deg);animation-delay:-4.5s}
+@keyframes sweep{from{rotate:-8deg}to{rotate:8deg}}
+.glow{position:absolute;left:50%;bottom:-260px;width:1100px;height:520px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(43,92,158,.7),transparent);pointer-events:none;z-index:0}
+canvas.confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* ---------- reveal ---------- */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.1s}.rv.d2{transition-delay:.2s}.rv.d3{transition-delay:.3s}.rv.d4{transition-delay:.4s}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}
+  .lights::before,.lights::after,.ticker .track{animation:none}}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(56px,9vw,100px) 0 0;text-align:center;background:var(--night);color:#fff;position:relative;overflow:hidden}
+.hero .lede{max-width:640px;margin:22px auto 0;color:#A1B4CF}
+.cta{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:34px}
+.hero-stage{position:relative;margin:64px auto 0;width:min(360px,86vw);height:clamp(470px,118vw,620px)}
+.hero-stage .phone{position:absolute;left:0;right:0;top:0;margin:auto;transform-origin:50% 0}
+.float{position:absolute;z-index:3;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.35);
+  display:flex;gap:10px;align-items:center;text-align:left;width:256px;color:var(--ink);animation:bob 5s ease-in-out infinite}
+.float b{display:block;font-size:13.5px;font-weight:700}
+.float small{display:block;font-size:12px;color:var(--muted)}
+.float .ap{flex:none}
+.float.f1{left:-280px;top:110px}
+.float.f2{right:-280px;top:290px;animation-delay:-2.5s}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+@media (max-width:900px){.float{display:none}}
+
+/* ---------- ticker ---------- */
+.ticker{background:var(--yel);color:var(--navy);overflow:hidden;padding:14px 0;position:relative;z-index:3;
+  transform:rotate(-1.5deg);margin:-14px -20px 0;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.ticker .track{display:flex;width:max-content;animation:scroll 32s linear infinite}
+.ticker span{font-family:var(--score);font-size:clamp(24px,3vw,34px);letter-spacing:.05em;padding:0 22px;white-space:nowrap;line-height:1}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ---------- phone mockup ---------- */
+.phone{width:340px;max-width:100%;aspect-ratio:390/800;border-radius:54px;background:#0b0c10;padding:10px;
+  box-shadow:0 0 0 2px #2a2f3a,0 50px 100px -20px rgba(0,0,0,.7),0 0 120px rgba(142,200,255,.18)}
+.screen{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#F2F5FA;text-align:left;font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--ink)}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:100px;height:29px;background:#000;border-radius:18px;z-index:5}
+.status{display:flex;justify-content:space-between;padding:14px 26px 0 30px;font-size:13px;font-weight:700;height:44px}
+.app{padding:4px 15px}
+.app h3{font-size:29px;font-weight:900;color:var(--navy);letter-spacing:-.03em;line-height:1.05}
+.app .date{font-size:12px;color:#5D6B82;font-weight:600;margin:3px 0 11px}
+.row{display:flex;gap:10px;align-items:center;background:#fff;border-radius:15px;padding:9px 11px;margin-bottom:7px;box-shadow:0 1px 2px rgba(12,35,64,.06)}
+.row .ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none}
+.row b{display:block;font-size:13px;font-weight:800;line-height:1.2}
+.row small{display:block;font-size:11px;color:#5D6B82;font-weight:500;line-height:1.3}
+.row .t{flex:1;min-width:0}
+.row .tm{font-size:11px;font-weight:700;color:var(--slate);flex:none}
+.sec{font-size:10px;font-weight:800;letter-spacing:.09em;color:#8A97AB;margin:11px 2px 6px}
+.tonight{display:flex;gap:10px;align-items:center;background:var(--freebg);border-radius:16px;padding:10px 12px;margin-bottom:7px}
+.tonight b{display:block;font-size:14px;font-weight:800;color:#137A47}
+.tonight small{display:block;font-size:11px;color:var(--slate)}
+.chg{display:flex;gap:8px;align-items:center;background:var(--workbg);border:1px solid #F3D65C;border-radius:13px;padding:7px 10px;margin-bottom:7px}
+.chg b{font-size:12px;font-weight:800;flex:1}
+.tag{font-size:8.5px;font-weight:900;letter-spacing:.06em;background:var(--yel);padding:3px 6px;border-radius:999px}
+.inv{background:var(--navy);color:#fff;border-radius:17px;padding:11px 12px;box-shadow:0 10px 20px rgba(12,35,64,.25)}
+.inv .top{display:flex;justify-content:space-between;font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--yel)}
+.inv b{display:block;font-size:15px;font-weight:800;margin:4px 0 1px}
+.inv small{display:block;font-size:11px;color:#BFD4F2}
+.inv .hu{margin-top:8px;background:rgba(255,255,255,.1);border-radius:10px;padding:6px 8px;font-size:11px;font-weight:600}
+.inv .btns{display:flex;gap:6px;margin-top:8px}
+.inv .btns span{flex:1;text-align:center;font-size:12px;font-weight:800;padding:7px;border-radius:10px}
+.inv .acc{background:var(--yel);color:var(--navy)}
+.inv .dec{background:rgba(255,255,255,.14)}
+.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-around;padding:9px 6px 22px;background:rgba(255,255,255,.92);border-top:1px solid var(--line);font-size:9.5px;font-weight:700;color:#8A97AB}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs i{font-style:normal;font-size:16px}
+.tabs .on{color:var(--navy)}
+
+/* ---------- quote ---------- */
+.quote{max-width:880px;margin:0 auto;text-align:center}
+.quote .bigq{font-family:var(--score);font-size:140px;line-height:.6;color:var(--yel);display:block;height:60px}
+.quote p{font-size:clamp(26px,4vw,44px);line-height:1.2;font-weight:800;letter-spacing:-.025em;color:var(--navy)}
+.quote p .dim{color:#9AA6B8}
+.quote cite{display:block;margin-top:26px;font-style:normal;font-size:16px;color:var(--muted);font-weight:500}
+
+/* ---------- big statements ---------- */
+.stmt{max-width:900px}
+.stmt p{font-size:clamp(34px,5.6vw,64px);line-height:1.06;font-weight:900;font-style:italic;letter-spacing:-.04em;color:#C9D2DE;transition:color .6s var(--ease)}
+.stmt p.in{color:var(--navy)}
+.stmt p .em{display:inline-block;font-style:normal;transition:transform .6s var(--ease);transform:scale(.6) rotate(-12deg);opacity:.4}
+.stmt p.in .em{transform:none;opacity:1}
+.stmt p + p{margin-top:.4em}
+.stmt .sm{display:block;font-size:clamp(17px,2vw,21px);line-height:1.4;font-weight:500;font-style:normal;letter-spacing:-.01em;color:var(--muted);margin-top:12px;max-width:560px}
+
+/* ---------- scoreboard ---------- */
+.board{max-width:860px;margin:56px auto 0;background:#05080F;border-radius:26px;padding:26px;border:3px solid #1d2636;
+  box-shadow:inset 0 0 0 2px #0c1220,0 40px 80px rgba(0,0,0,.45)}
+.board .hd{display:flex;justify-content:space-between;align-items:center;font-family:var(--score);letter-spacing:.12em;color:#8FA6C6;font-size:18px;margin-bottom:18px}
+.board .hd .live{color:var(--yel);display:flex;align-items:center;gap:8px}
+.board .hd .live::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--yel);box-shadow:0 0 10px var(--yel);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cell{background:#0A1120;border-radius:16px;padding:20px 12px 18px;text-align:center;border:1px solid #182236}
+.cell .lab{font-family:var(--score);letter-spacing:.1em;font-size:17px;color:#8FA6C6}
+.cell .val{font-family:var(--score);font-size:clamp(64px,10vw,104px);line-height:1;color:var(--yel);text-shadow:0 0 18px rgba(255,225,77,.55);margin-top:8px;font-variant-numeric:tabular-nums}
+.cell .val small{font-size:.45em;margin-left:2px}
+.cell .was{font-size:13px;color:#5E7799;margin-top:6px}
+@media (max-width:640px){.cells{grid-template-columns:1fr}}
+
+/* ---------- bento ---------- */
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;margin-top:56px}
+.tile{background:#fff;border-radius:28px;padding:34px 32px;overflow:hidden;position:relative;min-height:340px;display:flex;flex-direction:column}
+.tile h3{font-size:clamp(24px,2.6vw,30px);line-height:1.1;font-weight:900;font-style:italic;letter-spacing:-.03em;color:var(--navy)}
+.tile p{font-size:16px;color:var(--muted);margin-top:10px;max-width:420px}
+.tile .k{font-family:var(--score);font-size:20px;letter-spacing:.06em;color:var(--navy3);margin-bottom:8px;line-height:1}
+.tile .vis{margin-top:auto;padding-top:26px}
+.t4{grid-column:span 4}.t2{grid-column:span 2}.t3{grid-column:span 3}
+.tile.navy{background:var(--navy);color:#fff}
+.tile.navy h3{color:#fff}.tile.navy p{color:#A1B4CF}.tile.navy .k{color:var(--yel)}
+.tile.yel{background:var(--yel)}
+.tile.yel p{color:#4A4220}.tile.yel .k{color:var(--navy)}
+@media (max-width:820px){.grid{grid-template-columns:1fr}.t4,.t2,.t3{grid-column:auto}.tile{min-height:0}}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{border-radius:14px;background:var(--soft);padding:10px 4px;text-align:center;font-size:11px;font-weight:700;color:var(--muted)}
+.day b{display:block;font-family:var(--score);font-size:26px;font-weight:400;color:var(--ink);margin:2px 0 6px;line-height:1}
+.day i{display:block;height:6px;border-radius:3px;margin:3px 6px;font-style:normal}
+.day .c{background:#C9D6EA}.day .h{background:#9EB6DA}.day .w{background:#F3D65C}
+.day.free{background:var(--freebg);color:#137A47}
+.day.free b{color:#137A47}
+.day.free::after{content:"🎉";display:block;margin-top:4px;font-size:16px}
+.legend{display:flex;gap:16px;margin-top:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px}
+
+/* ticket */
+.ticket{display:flex;background:#fff;border-radius:16px;box-shadow:0 12px 30px rgba(12,35,64,.18);transform:rotate(-3deg);overflow:hidden}
+.ticket .main{flex:1;padding:14px 14px 12px;border-right:2px dashed #D6DDE8;position:relative}
+.ticket .main::before,.ticket .main::after{content:"";position:absolute;right:-9px;width:16px;height:16px;border-radius:50%;background:var(--yel)}
+.ticket .main::before{top:-8px}.ticket .main::after{bottom:-8px}
+.ticket .adm{font-family:var(--score);letter-spacing:.12em;font-size:13px;color:var(--navy3)}
+.ticket b{display:block;font-size:16px;font-weight:900;color:var(--navy);line-height:1.15;margin:3px 0 6px}
+.ticket .r{font-size:12.5px;font-weight:600;padding:3px 0;color:var(--ink)}
+.ticket .stub{width:54px;display:grid;place-items:center;font-family:var(--score);font-size:22px;color:var(--navy);writing-mode:vertical-rl;letter-spacing:.1em}
+
+/* notifications */
+.notes{display:flex;flex-direction:column;gap:9px}
+.note{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px 12px}
+.note b{display:block;font-size:13px;font-weight:700}
+.note small{display:block;font-size:12px;color:#BFD4F2}
+.note .when{margin-left:auto;font-size:11px;color:#8FA6C6;flex:none;align-self:flex-start}
+.tile.navy .note:nth-child(2){opacity:.85}.tile.navy .note:nth-child(3){opacity:.7}
+
+/* shift */
+.shift{display:flex;flex-direction:column;gap:8px}
+.shift div{display:flex;justify-content:space-between;align-items:center;background:var(--workbg);border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px}
+.shift div span{color:var(--slate);font-weight:600;font-size:13px}
+
+/* ---------- pinned scroll story ---------- */
+.scrolly{height:420vh;padding:0;overflow:visible}
+.scrolly .sticky{position:sticky;top:0;height:100vh;overflow:hidden;display:flex;align-items:center}
+.play{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;width:100%}
+.beats{list-style:none;margin-top:34px;display:flex;flex-direction:column;gap:6px}
+.beats li{display:flex;gap:16px;padding:12px 0;opacity:.28;transition:opacity .5s var(--ease),transform .5s var(--ease);transform:translateX(-6px)}
+.beats li.on{opacity:1;transform:none}
+.beats li > span{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--score);font-size:28px;background:rgba(255,255,255,.08);color:#fff;transition:all .4s var(--ease)}
+.beats li.on > span{background:var(--yel);color:var(--navy);transform:rotate(-5deg) scale(1.08);box-shadow:0 8px 24px rgba(255,225,77,.35)}
+.beats h3{font-size:22px;font-weight:900;font-style:italic;letter-spacing:-.02em;line-height:1.2}
+.beats p{font-size:15.5px;color:#A1B4CF;margin-top:3px;max-width:400px;max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.beats li.on p{max-height:90px}
+.progress{height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:22px;max-width:420px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--yel);border-radius:2px}
+.play-phone{display:flex;justify-content:center}
+.play-phone .phone{width:330px}
+.scr{position:absolute;inset:44px 0 70px;opacity:0;transform:translateY(24px) scale(.98);transition:opacity .55s var(--ease),transform .55s var(--ease);pointer-events:none}
+.scr.on{opacity:1;transform:none}
+.push{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.95);border-radius:16px;padding:9px 11px;box-shadow:0 8px 20px rgba(12,35,64,.15);margin-bottom:6px}
+.scr.on .push{animation:drop .7s var(--ease) both .2s}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}}
+.push b{display:block;font-size:12.5px;font-weight:800}.push small{display:block;font-size:11.5px;color:var(--slate)}
+.logo-xs svg{width:28px;height:28px}
+.scr.on .pulse{animation:pulse 1.6s ease-in-out infinite 1s}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,225,77,.55),0 10px 20px rgba(12,35,64,.25)}}
+.back{font-size:13px;font-weight:800;color:var(--navy3);margin:2px 0 10px}
+.hero-inv{background:var(--navy);color:#fff;border-radius:20px;padding:16px;text-align:center}
+.hero-inv .big{font-size:42px;line-height:1}
+.hero-inv b{display:block;font-size:19px;font-weight:900;margin:8px 0 4px}
+.hero-inv small{display:block;font-size:11.5px;color:#BFD4F2}
+.huli{background:#fff;border-radius:16px;padding:4px 12px}
+.huli div{display:flex;gap:10px;align-items:flex-start;padding:9px 0}
+.huli div + div{border-top:1px solid var(--line)}
+.huli b{display:block;font-size:12.5px;font-weight:800}.huli small{display:block;font-size:11px;color:#5D6B82}
+.scr.on .huli div{animation:drop .5s var(--ease) both}
+.scr.on .huli div:nth-child(2){animation-delay:.12s}.scr.on .huli div:nth-child(3){animation-delay:.24s}
+.bigbtns{display:flex;gap:8px;margin-top:12px}
+.bigbtns span{flex:1;text-align:center;padding:12px;border-radius:14px;font-weight:900;font-size:14px}
+.bigbtns .acc{background:var(--yel);color:var(--navy)}.bigbtns .dec{background:#E2E8F2;color:var(--slate)}
+.scr.on .tap{animation:tap 1.8s ease-in-out infinite .8s}
+@keyframes tap{0%,70%,100%{transform:none}80%{transform:scale(.93)}}
+.toast{background:#137A47;color:#fff;font-weight:800;font-size:13px;text-align:center;border-radius:12px;padding:9px;margin-bottom:4px}
+.scr.on .toast{animation:drop .6s var(--ease) both .1s}
+.row.plan{box-shadow:0 0 0 2px var(--yel),0 6px 16px rgba(255,225,77,.4)}
+.scr.on .row.plan{animation:drop .6s var(--ease) both .3s}
+.wk{display:flex;flex-direction:column;gap:6px}
+.wk div{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:13px;padding:10px 12px;font-size:12.5px}
+.wk b{font-weight:900;color:var(--navy)}.wk span{color:var(--slate);font-weight:600}
+.wk .f{background:var(--freebg)}.wk .f span{color:#137A47;font-weight:800}
+.wk .w{background:var(--workbg)}
+.wk .g{background:var(--navy)}.wk .g b,.wk .g span{color:#fff}
+.scr.on .wk div{animation:drop .45s var(--ease) both}
+.scr.on .wk div:nth-child(2){animation-delay:.05s}.scr.on .wk div:nth-child(3){animation-delay:.1s}.scr.on .wk div:nth-child(4){animation-delay:.15s}
+.scr.on .wk div:nth-child(5){animation-delay:.2s}.scr.on .wk div:nth-child(6){animation-delay:.25s}.scr.on .wk div:nth-child(7){animation-delay:.3s}
+@media (max-width:820px){
+  .scrolly .sticky{align-items:flex-start;padding-top:64px}
+  .play{grid-template-columns:1fr;gap:10px}
+  .play-text .h1{font-size:30px}.play-text .eyebrow{display:none}
+  .beats{margin-top:8px}.beats li{display:none;padding:4px 0}.beats li.on{display:flex}
+  .progress{margin-top:8px}
+  .play-phone .phone{width:330px;zoom:.62}
+}
+
+/* ---------- word-by-word quote ---------- */
+.quote p .w{color:#D2D8E1;transition:color .25s}
+.quote p .w.lit{color:var(--navy)}
+
+/* ---------- tile spotlight + phone shine ---------- */
+.tile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(255,225,77,.22),transparent 60%)}
+.tile.navy::after{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(142,200,255,.22),transparent 60%)}
+.tile:hover::after{opacity:1}
+.tile{transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.tile:hover{transform:translateY(-6px);box-shadow:0 30px 60px rgba(12,35,64,.14)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 48%,transparent 60%);background-size:250% 100%;background-position:var(--shine,120%) 0}
+.hero .hh{will-change:transform,opacity}
+
+/* ---------- steps (the play) ---------- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:64px;counter-reset:s}
+.step{counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:var(--yel);color:var(--navy);
+  font-family:var(--score);font-size:44px;line-height:1;margin-bottom:18px;transform:rotate(-4deg);box-shadow:0 8px 20px rgba(255,225,77,.25)}
+.step h3{font-size:26px;font-weight:900;font-style:italic;letter-spacing:-.025em;line-height:1.15}
+.step p{font-size:17px;color:#A1B4CF;margin-top:8px}
+@media (max-width:820px){.steps{grid-template-columns:1fr;gap:36px}}
+
+/* ---------- connections ---------- */
+.conns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:52px auto 0;max-width:820px}
+.conn{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:12px 22px 12px 12px;font-weight:700;font-size:17px;box-shadow:0 1px 3px rgba(0,0,0,.06);transition:transform .25s var(--ease)}
+.conn:hover{transform:translateY(-3px) rotate(-1deg)}
+.conn i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;color:#fff;font-weight:800}
+.manual{margin:30px auto 0;max-width:620px;font-size:15px;color:var(--muted)}
+
+/* ---------- numbers ---------- */
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
+.num{border-top:3px solid var(--navy);padding-top:18px}
+.num b{display:block;font-family:var(--score);font-weight:400;font-size:clamp(76px,9vw,120px);line-height:.9;color:var(--navy)}
+.num p{font-size:17px;color:var(--ink);margin-top:12px;font-weight:500}
+.num a,.num .src{display:inline-block;font-size:12.5px;color:var(--muted);margin-top:10px}
+.num a{text-decoration:underline;text-decoration-color:#C7C7CC}
+@media (max-width:820px){.nums{grid-template-columns:1fr;gap:34px}}
+
+/* ---------- film ---------- */
+.film{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.film video{width:100%;max-width:340px;aspect-ratio:9/16;border-radius:30px;background:#000;margin:0 auto;box-shadow:0 40px 80px rgba(0,0,0,.5),0 0 0 6px rgba(255,225,77,.9);object-fit:cover}
+@media (max-width:820px){.film{grid-template-columns:1fr;text-align:center}.film .lede{margin:0 auto}}
+
+/* ---------- on purpose ---------- */
+.purpose{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px}
+.purpose div{background:var(--soft);border-radius:24px;padding:28px}
+.purpose b{display:block;font-size:20px;font-weight:900;font-style:italic;letter-spacing:-.02em;color:var(--navy);margin-bottom:6px}
+.purpose p{font-size:15.5px;color:var(--muted)}
+@media (max-width:820px){.purpose{grid-template-columns:1fr}}
+
+/* ---------- footer ---------- */
+footer{background:var(--night);color:#8FA6C6;font-size:12px;padding:28px 0 40px;line-height:1.6}
+footer .wrap > div + div{border-top:1px solid #1d2a40;margin-top:16px;padding-top:16px}
+footer a{text-decoration:underline}
+
+@media (max-width:820px){.nav ul{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="wrap">
+    <a href="#top" class="brand"><span class="logo"></span>Free Time</a>
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#how">The play</a></li>
+      <li><a href="#connections">Connections</a></li>
+      <li><a href="#ad">Watch the ad</a></li>
+    </ul>
+    <a class="pill sm party" href="demo/">Try the demo</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <div class="lights"></div>
+  <div class="glow"></div>
+  <canvas class="confetti" data-rate="0.6"></canvas>
+  <div class="wrap">
+    <p class="eyebrow rv">Free Time for iPhone</p>
+    <div class="hh"><h1 class="h-hero rv d1">Your time is<br>finally yours.</h1></div>
+    <p class="lede rv d2">Free Time puts your classes, homework, work shifts, and plans in one place, so you know when you're actually free to go out.</p>
+    <div class="cta rv d3">
+      <a class="pill lg yel party" href="demo/">Try the demo 🎉</a>
+    </div>
+
+    <div class="hero-stage rv d4">
+      <div class="float f1">
+        <span class="ap logo-sm"></span>
+        <div><b>New invite: Xavier basketball game, 7pm</b><small>From a text, added by you</small></div>
+      </div>
+      <div class="float f2">
+        <span class="ap logo-sm"></span>
+        <div><b>You're free Friday night 🎉</b><small>Nothing due until Sunday</small></div>
+      </div>
+
+      <div class="phone" id="heroPhone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>4:52</span><span>●●● ▮</span></div>
+          <div class="app">
+            <h3>Today</h3>
+            <div class="date">Thursday, November 12</div>
+
+            <div class="tonight"><span style="font-size:22px">🎉</span><div><b>You're free tonight</b><small>Nothing due until 11:59 PM</small></div></div>
+            <div class="chg"><span class="tag">CHANGED</span><b>Reflection now due Friday</b><span style="color:#9AA6B8">›</span></div>
+
+            <div class="sec">TODAY</div>
+            <div class="row"><span class="ic" style="background:#E4ECF8">📚</span><div class="t"><b>MGMT 342</b><small>Class, 75 min</small></div><span class="tm">10:00 AM</span></div>
+            <div class="row"><span class="ic" style="background:#E8EDF5">📝</span><div class="t"><b>Discussion post</b><small>Due tonight, 20 pts</small></div><span class="tm">11:59 PM</span></div>
+            <div class="row"><span class="ic" style="background:var(--workbg)">💼</span><div class="t"><b>Work shift</b><small>Saturday</small></div><span class="tm">7:30 AM</span></div>
+
+            <div class="sec">NEW INVITE</div>
+            <div class="inv">
+              <div class="top"><span>FROM JAKE, BY TEXT</span><span>7:00 PM</span></div>
+              <b>🏀 Xavier basketball game</b>
+              <small>Cintas Center, tonight</small>
+              <div class="hu">⚠️ Discussion post due 11:59 PM. You have time.</div>
+              <div class="btns"><span class="acc">Accept</span><span class="dec">Decline</span></div>
+            </div>
+          </div>
+          <div class="tabs"><span class="on"><i>☀️</i>Today</span><span><i>🗓️</i>Week</span><span><i>➕</i>Add</span><span><i>💼</i>Work</span><span><i>⚙️</i>More</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker" aria-hidden="true">
+  <div class="track">
+    <span>🏀 Game night</span><span>🎉 Party at 9</span><span>🍕 Tailgate</span><span>🎤 Karaoke</span><span>🏈 Watch party</span><span>🕺 Formal</span><span>🎳 Bowling</span><span>🔥 Bonfire</span>
+    <span>🏀 Game night</span><span>🎉 Party at 9</span><span>🍕 Tailgate</span><span>🎤 Karaoke</span><span>🏈 Watch party</span><span>🕺 Formal</span><span>🎳 Bowling</span><span>🔥 Bonfire</span>
+  </div>
+</div>
+
+<!-- ============ PROBLEM QUOTE ============ -->
+<section>
+  <div class="wrap">
+    <blockquote class="quote rv">
+      <span class="bigq">“</span>
+      <p>I'd love to go out with you this weekend, but I don't know if I'll be able to with homework and work. <span class="dim">Honestly, I'm so overwhelmed I don't know when I'll have free time anymore.”</span></p>
+      <cite>A full-time Xavier student with a weekend job, who turns down about 3 invites a week</cite>
+    </blockquote>
+  </div>
+</section>
+
+<!-- ============ BIG STATEMENTS ============ -->
+<section class="soft" id="overview">
+  <div class="wrap">
+    <div class="stmt">
+      <p class="lit"><span class="em">📲</span> See your whole day in one place.<span class="sm">Classes, homework due times, your work shift, your plans, and new invites. One screen, no app-hopping.</span></p>
+      <p class="lit"><span class="em">🏀</span> Know before you say yes.<span class="sm">Tap an invite and get a heads-up, like “Exam tomorrow at 9am” or “You work at 7:30am.” Then decide in seconds.</span></p>
+      <p class="lit"><span class="em">🔔</span> Stays updated. On its own.<span class="sm">Moved due dates, canceled classes, and weather closures show up automatically, with a “Changed” banner so you don't miss them.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCOREBOARD ============ -->
+<section class="night center">
+  <div class="lights"></div>
+  <div class="wrap">
+    <p class="eyebrow rv">The goal</p>
+    <h2 class="h1 rv d1">Win the week.</h2>
+    <p class="lede rv d2" style="max-width:600px;margin-top:20px">Go out with your friends at least once a week, and still finish all your homework.</p>
+    <div class="board rv d3" id="board">
+      <div class="hd"><span>FREE TIME</span><span class="live">THIS WEEK</span><span>XAVIER</span></div>
+      <div class="cells">
+        <div class="cell"><div class="lab">Nights out</div><div class="val" data-to="1">0</div><div class="was">at least 1 a week</div></div>
+        <div class="cell"><div class="lab">Homework done</div><div class="val" data-to="100" data-suffix="%">0</div><div class="was">nothing falls behind</div></div>
+        <div class="cell"><div class="lab">Invites turned down</div><div class="val" data-from="3" data-to="0">3</div><div class="was">down from about 3</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BENTO ============ -->
+<section class="soft">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow rv">Everything on one screen</p>
+      <h2 class="h1 rv d1">Made for the week<br>you actually have.</h2>
+    </div>
+
+    <div class="grid">
+      <div class="tile t4 rv">
+        <p class="k">Week / Month</p>
+        <h3>Find your free nights at a glance.</h3>
+        <p>Flip to Week and your open nights light up. Tap any day to see what's on it.</p>
+        <div class="vis">
+          <div class="week">
+            <div class="day">MON<b>9</b><i class="c"></i><i class="h"></i><i class="h"></i></div>
+            <div class="day">TUE<b>10</b><i class="c"></i><i class="h"></i></div>
+            <div class="day free">WED<b>11</b><i class="c"></i></div>
+            <div class="day">THU<b>12</b><i class="c"></i><i class="h"></i><i class="h"></i></div>
+            <div class="day free">FRI<b>13</b><i class="h"></i></div>
+            <div class="day">SAT<b>14</b><i class="w"></i><i class="w"></i></div>
+            <div class="day">SUN<b>15</b><i class="w"></i><i class="w"></i></div>
+          </div>
+          <div class="legend"><span><i style="background:#C9D6EA"></i>Class</span><span><i style="background:#9EB6DA"></i>Homework</span><span><i style="background:#F3D65C"></i>Work</span><span><i style="background:var(--freebg);border:1px solid #9FD9B9"></i>Free night</span></div>
+        </div>
+      </div>
+
+      <div class="tile t2 yel rv d1">
+        <p class="k">Invite heads-up</p>
+        <h3>Check before you go.</h3>
+        <div class="vis">
+          <div class="ticket">
+            <div class="main">
+              <div class="adm">Admit one</div>
+              <b>🏀 Xavier basketball game, 7pm</b>
+              <div class="r">📝 Exam tomorrow at 9am</div>
+              <div class="r">💼 You work at 7:30am</div>
+            </div>
+            <div class="stub">Game day</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile t3 navy rv">
+        <p class="k">Notifications</p>
+        <h3>Louder when it matters.</h3>
+        <p>Alerts get more frequent as a due time gets closer, and assignments worth a lot of points in Canvas get flagged early.</p>
+        <div class="vis notes">
+          <div class="note"><span class="logo-sm"></span><div><b>MGMT 342 canceled today</b><small>Weather closure, from Xavier email</small></div><span class="when">now</span></div>
+          <div class="note"><span class="logo-sm"></span><div><b>Exam in 3 hours</b><small>Worth 100 pts in Canvas</small></div><span class="when">9:00</span></div>
+          <div class="note"><span class="logo-sm"></span><div><b>New invite: Xavier basketball game, 7pm</b><small>Tap to see if you're free</small></div><span class="when">8:41</span></div>
+        </div>
+      </div>
+
+      <div class="tile t3 rv d1">
+        <p class="k">Work Schedule</p>
+        <h3>Your shifts, counted in.</h3>
+        <p>Enter your usual hours once. Change one day, mark a holiday, or pick up an extra shift whenever.</p>
+        <div class="vis shift">
+          <div>Saturday <span>7:30 AM to 4:00 PM</span></div>
+          <div>Sunday <span>7:30 AM to 4:00 PM</span></div>
+          <div style="background:var(--freebg)">Sun, Nov 29 <span>Day off 🦃</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE PLAY (pinned scroll story) ============ -->
+<section class="scrolly night" id="how">
+  <div class="sticky">
+    <div class="lights"></div>
+    <canvas class="confetti" data-rate="0" id="playFx"></canvas>
+    <div class="wrap play">
+      <div class="play-text">
+        <p class="eyebrow">The play</p>
+        <h2 class="h1">Yes or no<br>in seconds.</h2>
+        <ol class="beats">
+          <li class="on"><span>1</span><div><h3>The invite drops.</h3><p>Jake texts about the game. You add it, and it lands on your Today screen next to everything else.</p></div></li>
+          <li><span>2</span><div><h3>Read the heads-up.</h3><p>See what's due, what's tomorrow morning, and whether you work. No digging through Canvas.</p></div></li>
+          <li><span>3</span><div><h3>Hit Accept.</h3><p>It becomes a plan on your day. Decline and it just disappears.</p></div></li>
+          <li><span>4</span><div><h3>Plan the rest of the week.</h3><p>Flip to Week and see which other nights are still wide open.</p></div></li>
+        </ol>
+        <div class="progress"><i id="playBar"></i></div>
+      </div>
+
+      <div class="play-phone">
+        <div class="phone">
+          <div class="screen">
+            <div class="island"></div>
+            <div class="status"><span>6:14</span><span>●●● ▮</span></div>
+
+            <!-- 1: today + incoming text -->
+            <div class="scr on">
+              <div class="app">
+                <h3>Today</h3>
+                <div class="date">Thursday, November 12</div>
+                <div class="push"><span class="logo-xs"></span><div><b>Jake</b><small>yo wanna go to the game tonight?? 🏀</small></div></div>
+                <div class="sec">TODAY</div>
+                <div class="row"><span class="ic" style="background:#E4ECF8">📚</span><div class="t"><b>MGMT 342</b><small>Class, 75 min</small></div><span class="tm">10:00 AM</span></div>
+                <div class="row"><span class="ic" style="background:#E8EDF5">📝</span><div class="t"><b>Discussion post</b><small>Due tonight, 20 pts</small></div><span class="tm">11:59 PM</span></div>
+                <div class="sec">NEW INVITE</div>
+                <div class="inv pulse">
+                  <div class="top"><span>FROM JAKE, BY TEXT</span><span>7:00 PM</span></div>
+                  <b>🏀 Xavier basketball game</b>
+                  <small>Cintas Center, tonight</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2: invite detail -->
+            <div class="scr">
+              <div class="app">
+                <div class="back">‹ Today</div>
+                <div class="hero-inv">
+                  <div class="big">🏀</div>
+                  <b>Xavier basketball game</b>
+                  <small>Tonight, 7:00 PM · Cintas Center</small>
+                  <small>From Jake, by text (added by you)</small>
+                </div>
+                <div class="sec">HEADS-UP</div>
+                <div class="huli">
+                  <div><span>📝</span><p><b>Discussion post due 11:59 PM</b><small>You have time after the game.</small></p></div>
+                  <div><span>💼</span><p><b>No work tomorrow</b><small>Your next shift is Saturday, 7:30 AM.</small></p></div>
+                  <div><span>✅</span><p><b>No exams tomorrow</b><small>Nothing else due Friday.</small></p></div>
+                </div>
+                <div class="bigbtns"><span class="acc tap">Accept</span><span class="dec">Decline</span></div>
+              </div>
+            </div>
+
+            <!-- 3: accepted -->
+            <div class="scr">
+              <div class="app">
+                <h3>Today</h3>
+                <div class="date">Thursday, November 12</div>
+                <div class="toast">✓ Added to your day</div>
+                <div class="sec">TODAY</div>
+                <div class="row"><span class="ic" style="background:#E4ECF8">📚</span><div class="t"><b>MGMT 342</b><small>Class, 75 min</small></div><span class="tm">10:00 AM</span></div>
+                <div class="row plan"><span class="ic" style="background:var(--yel)">🏀</span><div class="t"><b>Xavier basketball game</b><small>Plan, with Jake</small></div><span class="tm">7:00 PM</span></div>
+                <div class="row"><span class="ic" style="background:#E8EDF5">📝</span><div class="t"><b>Discussion post</b><small>Due tonight, 20 pts</small></div><span class="tm">11:59 PM</span></div>
+                <div class="tonight" style="margin-top:10px"><span style="font-size:22px">🔥</span><div><b>Nights out this week: 1</b><small>Goal hit. Homework still on track.</small></div></div>
+              </div>
+            </div>
+
+            <!-- 4: week -->
+            <div class="scr">
+              <div class="app">
+                <h3>This week</h3>
+                <div class="date">Nov 9 to Nov 15</div>
+                <div class="wk">
+                  <div><b>Mon</b><span>Class, 2 due</span></div>
+                  <div><b>Tue</b><span>Class, 1 due</span></div>
+                  <div class="f"><b>Wed</b><span>Free night 🎉</span></div>
+                  <div class="g"><b>Thu</b><span>🏀 Game, 7 PM</span></div>
+                  <div class="f"><b>Fri</b><span>Free night 🎉</span></div>
+                  <div class="w"><b>Sat</b><span>Work 7:30 AM</span></div>
+                  <div class="w"><b>Sun</b><span>Work 7:30 AM</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tabs"><span class="on"><i>☀️</i>Today</span><span><i>🗓️</i>Week</span><span><i>➕</i>Add</span><span><i>💼</i>Work</span><span><i>⚙️</i>More</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONNECTIONS ============ -->
+<section class="soft center" id="connections">
+  <div class="wrap">
+    <p class="eyebrow rv">Connections</p>
+    <h2 class="h1 rv d1">Plugs into the apps<br>you already use.</h2>
+    <p class="lede rv d2" style="max-width:640px;margin-top:20px">Sign in once and Free Time keeps pulling in classes, due dates, plans, and invites on its own. If an app ever signs you out, Free Time gives you a heads-up so you can sign back in. You choose what it can see.</p>
+    <div class="conns">
+      <div class="conn rv"><i style="background:#D9473C">C</i>Canvas</div>
+      <div class="conn rv d1"><i style="background:#FF3B30">31</i>Apple Calendar</div>
+      <div class="conn rv d1"><i style="background:#1A73E8">G</i>Google Calendar</div>
+      <div class="conn rv d2"><i style="background:#2B5C9E">@</i>Outlook or Gmail</div>
+      <div class="conn rv d3"><i style="background:#5B5FC7">T</i>Microsoft Teams</div>
+      <div class="conn rv d4"><i style="background:#1D1D1F">🎉</i>Partiful</div>
+    </div>
+    <p class="eyebrow rv" style="margin-top:44px">Share to Free Time</p>
+    <div class="conns" style="margin-top:18px">
+      <div class="conn rv"><i style="background:#34C759">💬</i>iMessage</div>
+      <div class="conn rv d1"><i style="background:#25D366">📞</i>WhatsApp</div>
+    </div>
+    <p class="manual rv">Got invited in a group chat? Long-press the message, tap Share, and pick Free Time. It pulls out the date, time, and place for you. Got invited in person? Tap + and add it.</p>
+  </div>
+</section>
+
+<!-- ============ STATS ============ -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow rv">The stats</p>
+    <h2 class="h1 rv d1">Most students aren't<br>just students.</h2>
+    <div class="nums">
+      <div class="num rv">
+        <b>70%</b>
+        <p>of full-time college students work while they're enrolled.</p>
+        <a href="https://www.insidehighered.com/news/2019/11/18/most-college-students-work-and-thats-both-good-and-bad" target="_blank" rel="noopener">Georgetown CEW, 2018, via Inside Higher Ed</a>
+      </div>
+      <div class="num rv d1">
+        <b>54%</b>
+        <p>of college students say they feel lonely.</p>
+        <a href="https://www.uc.edu/news/articles/2025/12/social-media-tied-to-college-student-loneliness-uc-study.html" target="_blank" rel="noopener">Journal of American College Health, via UC News</a>
+      </div>
+      <div class="num rv d2">
+        <b>1 to 3</b>
+        <p>invites turned down every week by each student we surveyed.</p>
+        <span class="src">Our survey of 3 Xavier students</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AD ============ -->
+<section class="night" id="ad">
+  <div class="lights"></div>
+  <div class="wrap film">
+    <div>
+      <p class="eyebrow rv">Watch the ad</p>
+      <h2 class="h1 rv d1">Don't miss<br>the next one.</h2>
+      <p class="lede rv d2" style="margin-top:20px">Your friend posts a buzzer-beater from the student section. You're at your desk doing a discussion post. We made a 30-second ad about it.</p>
+    </div>
+    <video class="rv d2" src="video/free-time-ad.mp4" controls playsinline preload="metadata"></video>
+  </div>
+</section>
+
+<!-- ============ ON PURPOSE ============ -->
+<section>
+  <div class="wrap">
+    <p class="eyebrow rv">Simple on purpose</p>
+    <h2 class="h2 rv d1">What Free Time doesn't do.</h2>
+    <div class="purpose">
+      <div class="rv"><b>Your schedule stays yours.</b><p>No messaging, no sharing your calendar with friends. It's just for you.</p></div>
+      <div class="rv d1"><b>Canvas still does Canvas.</b><p>It shows what's due. You still turn things in on Canvas.</p></div>
+      <div class="rv d2"><b>Made for iPhone.</b><p>It's built on Apple Calendar, so it's iPhone only for now.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="night center" id="try">
+  <div class="lights"></div>
+  <canvas class="confetti" data-rate="0.35"></canvas>
+  <div class="wrap">
+    <span class="logo-lg rv" style="display:inline-block"></span>
+    <h2 class="h1 rv d1" style="margin-top:22px">Go to the game.<br><span style="color:var(--yel)">Still turn it in.</span></h2>
+    <p class="lede rv d2" style="max-width:560px;margin-top:20px">Try the demo. It comes loaded with a sample week, so you can find a free night right away.</p>
+    <div class="cta rv d3">
+      <a class="pill lg yel party" href="demo/">Try the demo 🎉</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Free Time is a concept app made for MGMT 342 at Xavier University. It isn't affiliated with or endorsed by Xavier University, Apple, Google, Instructure (Canvas), Meta (WhatsApp), Microsoft, or Partiful.</div>
+    <div>Sources: Georgetown Center on Education and the Workforce (2018), reported by <a href="https://www.insidehighered.com/news/2019/11/18/most-college-students-work-and-thats-both-good-and-bad" target="_blank" rel="noopener">Inside Higher Ed</a>. Loneliness figure from a Journal of American College Health study of nearly 65,000 students, reported by <a href="https://www.uc.edu/news/articles/2025/12/social-media-tied-to-college-student-loneliness-uc-study.html" target="_blank" rel="noopener">UC News</a>. Survey: 3 Xavier students.</div>
+  </div>
+</footer>
+
+<script>
+const logo = (sz) => `<svg width="${sz}" height="${sz}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#0C2340"/><rect x="10" y="14" width="44" height="40" rx="11" fill="#fff"/><path d="M10 25a11 11 0 0 1 11-11h22a11 11 0 0 1 11 11z" fill="#FFE14D"/><rect x="19" y="9" width="5" height="11" rx="2.5" fill="#1B1B1F"/><rect x="40" y="9" width="5" height="11" rx="2.5" fill="#1B1B1F"/><circle cx="32" cy="39" r="9.5" fill="none" stroke="#0C2340" stroke-width="3.6"/><path d="M32 39v-5.5M32 39l4.5 3" stroke="#0C2340" stroke-width="3.6" stroke-linecap="round"/></svg>`;
+document.querySelectorAll('.logo').forEach(e => e.innerHTML = logo(28));
+document.querySelectorAll('.logo-sm').forEach(e => e.innerHTML = logo(34));
+document.querySelectorAll('.logo-lg').forEach(e => e.innerHTML = logo(88));
+document.querySelectorAll('.logo-xs').forEach(e => e.innerHTML = logo(28));
+
+// quote lights up word by word as you scroll
+const qp = document.querySelector('.quote p');
+qp.innerHTML = qp.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
+const qWords = [...qp.querySelectorAll('.w')];
+
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// fade/slide in on scroll
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .15, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+// big statements light up as they pass the middle of the screen
+const lit = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)),
+  { rootMargin: '-35% 0px -35% 0px' });
+document.querySelectorAll('.lit').forEach(el => lit.observe(el));
+
+// scroll-driven effects: hero, quote, pinned story
+const phone = document.getElementById('heroPhone');
+const heroH = document.querySelector('.hh');
+const scrolly = document.getElementById('how');
+const beats = [...scrolly.querySelectorAll('.beats li')];
+const scrs = [...scrolly.querySelectorAll('.scr')];
+const bar = document.getElementById('playBar');
+const tabs = scrolly.querySelectorAll('.tabs span');
+let mx = 0, my = 0, beat = -1;
+
+function frame() {
+  const vh = innerHeight;
+  // hero: headline drifts up and fades, phone tilts back
+  if (!still) {
+    const p = Math.min(scrollY / 700, 1);
+    heroH.style.transform = `translateY(${p * -60}px) scale(${1 - p * .08})`;
+    heroH.style.opacity = 1 - p * .9;
+    phone.style.transform = `perspective(1200px) rotateX(${p * 12 + my * -6}deg) rotateY(${mx * 10}deg) scale(${1 - p * 0.06})`;
+    phone.querySelector('.screen').style.setProperty('--shine', `${120 - (mx + 1) * 40 - p * 60}%`);
+  }
+  // quote
+  const qr = qp.getBoundingClientRect();
+  const qk = Math.min(Math.max((vh * .85 - qr.top) / (qr.height + vh * .35), 0), 1);
+  const n = Math.round(qk * qWords.length);
+  qWords.forEach((w, i) => w.classList.toggle('lit', i < n));
+  // pinned story
+  const sr = scrolly.getBoundingClientRect();
+  const sp = Math.min(Math.max(-sr.top / (sr.height - vh), 0), 1);
+  bar.style.width = (sp * 100) + '%';
+  const b = Math.min(beats.length - 1, Math.floor(sp * beats.length * .999));
+  if (b !== beat) {
+    if (b === 2 && beat === 1) playBurst();
+    beat = b;
+    beats.forEach((li, i) => li.classList.toggle('on', i === b));
+    scrs.forEach((s, i) => s.classList.toggle('on', i === b));
+    tabs.forEach((t, i) => t.classList.toggle('on', i === (b === 3 ? 1 : 0)));
+  }
+}
+let queued = false;
+const req = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; frame(); }); } };
+addEventListener('scroll', req, { passive: true });
+addEventListener('resize', req);
+// hero phone follows the mouse in 3D
+if (!still) addEventListener('mousemove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; req(); }, { passive: true });
+frame();
+
+// spotlight follows the cursor on tiles
+document.querySelectorAll('.tile').forEach(t => t.addEventListener('mousemove', e => {
+  const r = t.getBoundingClientRect();
+  t.style.setProperty('--mx', (e.clientX - r.left) + 'px'); t.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
+
+// scoreboard counts up when it comes into view
+const board = document.getElementById('board');
+const runBoard = () => board.querySelectorAll('.val').forEach(v => {
+  const from = +(v.dataset.from || 0), to = +v.dataset.to, suf = v.dataset.suffix || '';
+  const show = n => v.innerHTML = n + (suf ? `<small>${suf}</small>` : '');
+  if (still) return show(to);
+  const t0 = performance.now(), dur = 1600;
+  const step = t => { const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+    show(Math.round(from + (to - from) * e)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+});
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { runBoard(); o.disconnect(); } }), { threshold: .4 }).observe(board);
+
+// confetti
+const COLORS = ['#FFE14D', '#FFFFFF', '#8EC8FF', '#FFE14D'];
+function Confetti(cv) {
+  const ctx = cv.getContext('2d'); let w, h, bits = [], on = false;
+  const rate = +(cv.dataset.rate || .5);
+  const size = () => { const r = devicePixelRatio || 1; w = cv.clientWidth; h = cv.clientHeight; cv.width = w * r; cv.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0); };
+  const make = (x, y, burst) => ({ x: x ?? Math.random() * w, y: y ?? -10, vx: burst ? (Math.random() - .5) * 12 : (Math.random() - .5) * .6,
+    vy: burst ? -Math.random() * 12 - 4 : Math.random() * 1.2 + .8, r: Math.random() * Math.PI, vr: (Math.random() - .5) * .2,
+    s: Math.random() * 6 + 5, c: COLORS[Math.random() * COLORS.length | 0], burst });
+  const tick = () => {
+    if (!on && !bits.length) { running = false; return; }
+    ctx.clearRect(0, 0, w, h);
+    if (on && Math.random() < rate) bits.push(make());
+    bits = bits.filter(b => b.y < h + 20);
+    for (const b of bits) {
+      if (b.burst) { b.vy += .35; b.vx *= .98; } b.x += b.vx + Math.sin(b.y / 40) * .3; b.y += b.vy; b.r += b.vr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r); ctx.fillStyle = b.c; ctx.globalAlpha = .9;
+      ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); ctx.restore();
+    }
+    requestAnimationFrame(tick);
+  };
+  let running = false;
+  const go = () => { if (!running) { running = true; requestAnimationFrame(tick); } };
+  size(); addEventListener('resize', size);
+  new IntersectionObserver(es => { on = es[0].isIntersecting && !still; if (on) go(); }).observe(cv);
+  this.burst = (x, y) => { for (let i = 0; i < 90; i++) bits.push(make(x, y, true)); go(); };
+}
+const fx = [...document.querySelectorAll('canvas.confetti')].map(c => new Confetti(c));
+function playBurst() {
+  if (still) return;
+  const cv = document.getElementById('playFx'), ph = scrolly.querySelector('.play-phone .phone');
+  const pr = ph.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+  fx[[...document.querySelectorAll('canvas.confetti')].indexOf(cv)].burst(pr.left + pr.width / 2 - cr.left, pr.top + pr.height * .35 - cr.top);
+}
+
+// "Try the demo" buttons pop confetti, then go to the demo
+document.querySelectorAll('.party').forEach(a => a.addEventListener('click', e => {
+  if (still || e.metaKey || e.ctrlKey) return;
+  const sec = a.closest('header,section'); const cv = sec && sec.querySelector('canvas.confetti');
+  if (!cv) return;
+  e.preventDefault();
+  const br = a.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+  fx[[...document.querySelectorAll('canvas.confetti')].indexOf(cv)].burst(br.left + br.width / 2 - cr.left, br.top - cr.top);
+  setTimeout(() => location.href = a.href, 700);
+}));
+</script>
+</body>
+</html>
