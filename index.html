@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -352,7 +352,7 @@ footer a{text-decoration:underline}
       <li><a href="#connections">Connections</a></li>
       <li><a href="#ad">Watch the ad</a></li>
     </ul>
-    <a class="pill sm party" href="demo/">Try the demo</a>
+    <a class="pill sm party" href="demo/index.html">Try the demo</a>
   </div>
 </nav>
 
@@ -366,13 +366,13 @@ footer a{text-decoration:underline}
     <div class="hh"><h1 class="h-hero rv d1">Your time is<br>finally yours.</h1></div>
     <p class="lede rv d2">Free Time puts your classes, homework, work shifts, and plans in one place, so you know when you're actually free to go out.</p>
     <div class="cta rv d3">
-      <a class="pill lg yel party" href="demo/">Try the demo 🎉</a>
+      <a class="pill lg yel party" href="demo/index.html">Try the demo 🎉</a>
     </div>
 
     <div class="hero-stage rv d4">
       <div class="float f1">
         <span class="ap logo-sm"></span>
-        <div><b>New invite: Xavier basketball game, 7pm</b><small>From a text, added by you</small></div>
+        <div><b>New invite: Xavier basketball game, 7pm</b><small>Shared from iMessage</small></div>
       </div>
       <div class="float f2">
         <span class="ap logo-sm"></span>
@@ -385,7 +385,7 @@ footer a{text-decoration:underline}
           <div class="status"><span>4:52</span><span>●●● ▮</span></div>
           <div class="app">
             <h3>Today</h3>
-            <div class="date">Thursday, November 12</div>
+            <div class="date">Thursday, December 3</div>
 
             <div class="tonight"><span style="font-size:22px">🎉</span><div><b>You're free tonight</b><small>Nothing due until 11:59 PM</small></div></div>
             <div class="chg"><span class="tag">CHANGED</span><b>Reflection now due Friday</b><span style="color:#9AA6B8">›</span></div>
@@ -404,7 +404,7 @@ footer a{text-decoration:underline}
               <div class="btns"><span class="acc">Accept</span><span class="dec">Decline</span></div>
             </div>
           </div>
-          <div class="tabs"><span class="on"><i>☀️</i>Today</span><span><i>🗓️</i>Week</span><span><i>➕</i>Add</span><span><i>💼</i>Work</span><span><i>⚙️</i>More</span></div>
+          <div class="tabs"><span class="on"><i>📅</i>Today</span><span><i>💼</i>Work</span><span><i>➕</i>Add</span><span><i>🔗</i>Connections</span></div>
         </div>
       </div>
     </div>
@@ -555,7 +555,7 @@ footer a{text-decoration:underline}
             <div class="scr on">
               <div class="app">
                 <h3>Today</h3>
-                <div class="date">Thursday, November 12</div>
+                <div class="date">Thursday, December 3</div>
                 <div class="push"><span class="logo-xs"></span><div><b>Jake</b><small>yo wanna go to the game tonight?? 🏀</small></div></div>
                 <div class="sec">TODAY</div>
                 <div class="row"><span class="ic" style="background:#E4ECF8">📚</span><div class="t"><b>MGMT 342</b><small>Class, 75 min</small></div><span class="tm">10:00 AM</span></div>
@@ -593,7 +593,7 @@ footer a{text-decoration:underline}
             <div class="scr">
               <div class="app">
                 <h3>Today</h3>
-                <div class="date">Thursday, November 12</div>
+                <div class="date">Thursday, December 3</div>
                 <div class="toast">✓ Added to your day</div>
                 <div class="sec">TODAY</div>
                 <div class="row"><span class="ic" style="background:#E4ECF8">📚</span><div class="t"><b>MGMT 342</b><small>Class, 75 min</small></div><span class="tm">10:00 AM</span></div>
@@ -620,7 +620,7 @@ footer a{text-decoration:underline}
               </div>
             </div>
 
-            <div class="tabs"><span class="on"><i>☀️</i>Today</span><span><i>🗓️</i>Week</span><span><i>➕</i>Add</span><span><i>💼</i>Work</span><span><i>⚙️</i>More</span></div>
+            <div class="tabs"><span class="on"><i>📅</i>Today</span><span><i>💼</i>Work</span><span><i>➕</i>Add</span><span><i>🔗</i>Connections</span></div>
           </div>
         </div>
       </div>
@@ -711,7 +711,7 @@ footer a{text-decoration:underline}
     <h2 class="h1 rv d1" style="margin-top:22px">Go to the game.<br><span style="color:var(--yel)">Still turn it in.</span></h2>
     <p class="lede rv d2" style="max-width:560px;margin-top:20px">Try the demo. It comes loaded with a sample week, so you can find a free night right away.</p>
     <div class="cta rv d3">
-      <a class="pill lg yel party" href="demo/">Try the demo 🎉</a>
+      <a class="pill lg yel party" href="demo/index.html">Try the demo 🎉</a>
     </div>
   </div>
 </section>
@@ -783,7 +783,7 @@ function frame() {
     beat = b;
     beats.forEach((li, i) => li.classList.toggle('on', i === b));
     scrs.forEach((s, i) => s.classList.toggle('on', i === b));
-    tabs.forEach((t, i) => t.classList.toggle('on', i === (b === 3 ? 1 : 0)));
+    tabs.forEach((t, i) => t.classList.toggle('on', i === 0));
   }
 }
 let queued = false;
